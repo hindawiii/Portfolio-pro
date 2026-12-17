@@ -31,7 +31,7 @@
   padding: clamp(26px, 3.5vw, 34px) clamp(22px, 3vw, 28px);
   position: relative;
   overflow: hidden;
-  transition: all 0.4s ease;
+  transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.28s ease, box-shadow 0.28s ease;
 }
 
 .mission-card::before {
@@ -168,7 +168,7 @@ body[dir="ltr"] .mission-card::before {
   color: var(--accent);
   position: relative;
   z-index: 1;
-  transition: all 0.32s ease;
+  transition: background-color 0.28s ease, color 0.28s ease, border-color 0.28s ease;
 }
 
 .service-card h4 {
@@ -205,7 +205,7 @@ body[dir="ltr"] .mission-card::before {
   color: var(--accent);
   font-size: 0.78rem;
   font-weight: 700;
-  transition: all 0.24s ease;
+  transition: color 0.22s ease, border-color 0.22s ease, background-color 0.22s ease;
 }
 
 [dir='rtl'] .service-book-cue i {
@@ -495,7 +495,7 @@ body[dir="ltr"] .mission-card::before {
   color: var(--text-primary);
   font-family: inherit;
   font-size: 0.95rem;
-  transition: all 0.3s ease;
+  transition: border-color 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease;
 }
 
 .form-group input:focus,
@@ -644,7 +644,7 @@ body[dir="ltr"] .mission-card::before {
   color: var(--text-muted);
   font-size: 1rem;
   text-decoration: none;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .footer-social a:hover,
@@ -860,6 +860,13 @@ body[dir="ltr"] .mission-card::before {
   box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
 }
 
+[data-theme-mode='light'] .back-top-lens-btn:hover,
+[data-theme-mode='light'] .back-top-lens-btn:focus-visible {
+  background: #ffffff;
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 [data-theme-mode='light'] .footer-back-top {
   background: var(--bg-elevated);
   border-color: var(--border);
@@ -898,7 +905,7 @@ body[dir="ltr"] .mission-card::before {
 .lang-dual-token.is-inactive {
   color: inherit;
   font-weight: 500;
-  opacity: 0.52;
+  opacity: 0.74;
 }
 
 button:hover .lang-dual-token.is-inactive {

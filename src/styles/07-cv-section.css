@@ -54,7 +54,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  transition: all 0.3s ease;
+  transition: border-color 0.22s ease, color 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease;
   min-height: 44px;
 }
 
@@ -204,7 +204,7 @@
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 22px 24px;
-  transition: all 0.3s ease;
+  transition: border-color 0.25s ease, transform 0.25s ease, background-color 0.25s ease;
 }
 
 .cv-list-item:hover {
@@ -279,7 +279,7 @@ body[dir="rtl"] .cv-list-item:hover {
   border-radius: 14px;
   padding: 26px;
   position: relative;
-  transition: all 0.3s ease;
+  transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
 }
 
 .cv-award-card:hover {
@@ -427,7 +427,7 @@ body[dir="rtl"] .cv-list-item:hover {
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 16px 20px;
-  transition: all 0.3s ease;
+  transition: border-color 0.25s ease, transform 0.25s ease, background-color 0.25s ease;
 }
 
 .cv-client-pill:hover {

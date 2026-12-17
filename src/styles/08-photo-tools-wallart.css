@@ -30,7 +30,7 @@
   border-radius: 12px;
   padding: 4px 10px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
-  transition: all 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: border-color 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
   max-width: 100%;
   flex-wrap: nowrap !important;
   white-space: nowrap !important;
@@ -55,7 +55,7 @@
   align-items: center;
   gap: 7px;
   border-radius: 8px;
-  transition: all 0.22s ease;
+  transition: background-color 0.2s ease, color 0.2s ease;
   white-space: nowrap;
 }
 

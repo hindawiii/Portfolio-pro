@@ -7,7 +7,8 @@ interface PrintableCVSheetProps {
 }
 
 export const PrintableCVSheet: React.FC<PrintableCVSheetProps> = ({ currentLang }) => {
-  const { cvDossier, layout, seo } = useSiteCMS();
+  const { cvDossier, layout, seo, getTranslation } = useSiteCMS();
+  const t = getTranslation(currentLang);
   const isAr = currentLang === 'ar';
   const brandName = isAr
     ? layout.brandNameAr || 'إنعام علي عثمان'
@@ -17,11 +18,7 @@ export const PrintableCVSheet: React.FC<PrintableCVSheetProps> = ({ currentLang 
     <div id="cvPrintableArea" className="cv-print-only-sheet" dir={isAr ? 'rtl' : 'ltr'}>
       <header className="sheet-header">
         <h2>{brandName}</h2>
-        <div className="sheet-sub">
-          {isAr
-            ? 'مصورة وثائقية · صحافة الصورة الإنسانية · مدربة توثيق مجتمعي'
-            : 'Documentary Storyteller · Visual Journalist · Community Documentation Trainer'}
-        </div>
+        <div className="sheet-sub">{t.cv_modal_subtitle}</div>
         <div className="sheet-contact-line" dir="ltr">
           {seo.contactEmail || 'alienaam634@gmail.com'}
           {seo.whatsappNumber ? ` · +${seo.whatsappNumber.replace(/^\+/, '')}` : ''}
@@ -29,12 +26,12 @@ export const PrintableCVSheet: React.FC<PrintableCVSheetProps> = ({ currentLang 
       </header>
 
       <section className="sheet-section">
-        <h4>{isAr ? 'البيان الفني والمنهج التوثيقي' : 'Documentary Manifesto'}</h4>
+        <h4>{t.cv_manifesto_heading}</h4>
         <p>{isAr ? cvDossier.artistStatementAr : cvDossier.artistStatementEn}</p>
       </section>
 
       <section className="sheet-section">
-        <h4>{isAr ? 'المؤهلات الأكاديمية والتدريبية' : 'Academic Education & Training'}</h4>
+        <h4>{t.cv_education_heading}</h4>
         <ul>
           {cvDossier.education.map((edu, i) => (
             <li key={i}>
@@ -46,7 +43,7 @@ export const PrintableCVSheet: React.FC<PrintableCVSheetProps> = ({ currentLang 
       </section>
 
       <section className="sheet-section">
-        <h4>{isAr ? 'المعارض والمشاركات الدولية' : 'Selected Exhibitions'}</h4>
+        <h4>{t.cv_tab_exhibitions}</h4>
         <ul>
           {cvDossier.exhibitions.map((ex, i) => (
             <li key={i}>
@@ -58,7 +55,7 @@ export const PrintableCVSheet: React.FC<PrintableCVSheetProps> = ({ currentLang 
       </section>
 
       <section className="sheet-section">
-        <h4>{isAr ? 'المنح والجوائز والزمالات' : 'Grants, Fellowships & Awards'}</h4>
+        <h4>{t.cv_tab_awards}</h4>
         <ul>
           {cvDossier.awards.map((aw, i) => (
             <li key={i}>
@@ -70,7 +67,7 @@ export const PrintableCVSheet: React.FC<PrintableCVSheetProps> = ({ currentLang 
       </section>
 
       <section className="sheet-section">
-        <h4>{isAr ? 'العتاد الميداني المعتمد' : 'Field Production Kit'}</h4>
+        <h4>{t.cv_tab_gear}</h4>
         <ul>
           {cvDossier.gear.flatMap((kit, kIdx) =>
             kit.items.map((item, iIdx) => (
@@ -84,7 +81,7 @@ export const PrintableCVSheet: React.FC<PrintableCVSheetProps> = ({ currentLang 
       </section>
 
       <section className="sheet-section">
-        <h4>{isAr ? 'الشركاء والهيئات الدولية' : 'Institutional Partners'}</h4>
+        <h4>{t.cv_tab_clients}</h4>
         <ul>
           {cvDossier.clients.map((cl, i) => (
             <li key={i}>

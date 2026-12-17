@@ -22,10 +22,16 @@ export const Portfolio: React.FC<PortfolioProps> = ({
 }) => {
   const [activeFilter, setActiveFilter] = useState<FilterCategory>('all');
   const [seriesActiveIndex, setSeriesActiveIndex] = useState<Record<string, number>>({});
+  const [loadedPhotoUrls, setLoadedPhotoUrls] = useState<Record<string, boolean>>({});
   const [inlineExifSeriesId, setInlineExifSeriesId] = useState<string | null>(null);
   const [canScrollFiltersMore, setCanScrollFiltersMore] = useState(false);
   const filterRef = useRef<HTMLDivElement>(null);
   const handledDeepLinkRef = useRef<string | null>(null);
+
+  const markPhotoLoaded = useCallback((url: string) => {
+    if (!url) return;
+    setLoadedPhotoUrls((prev) => (prev[url] ? prev : { ...prev, [url]: true }));
+  }, []);
   const { portfolioSeries, catalog, layout, getTranslation } = useSiteCMS();
   const t = getTranslation(currentLang);
   const showWallArt = layout.featureSwitches?.showWallArtSimulator !== false;
@@ -252,12 +258,13 @@ export const Portfolio: React.FC<PortfolioProps> = ({
             </button>
           </div>
         )}
-        {filteredSeries.map((series) => {
+        {filteredSeries.map((series, seriesIdx) => {
           const safePhotos = Array.isArray(series.photos) ? series.photos : [];
           const safeMax = safePhotos.length;
           const currentIndex = safeMax > 0 ? Math.min(getActiveIndex(series.id), safeMax - 1) : 0;
           const currentPhoto = safeMax > 0 ? safePhotos[currentIndex] || safePhotos[0] : null;
           const photoUrl = currentPhoto ? getPhotoUrl(series.folder, currentPhoto.file) : '';
+          const isMainImgLoaded = Boolean(photoUrl && loadedPhotoUrls[photoUrl]);
           const caption = currentPhoto
             ? currentLang === 'ar'
               ? currentPhoto.captionAr
@@ -298,18 +305,45 @@ export const Portfolio: React.FC<PortfolioProps> = ({
                 </div>
               ) : (
                 <>
-                  {/* Main Viewing Stage */}
-                  <div className="series-viewer-stage">
+                  {/* Main Viewing Stage (Interactive: Click or Enter opens Cinema Lightbox) */}
+                  <div
+                    className={`series-viewer-stage ${isMainImgLoaded ? 'is-loaded' : 'is-loading'}`}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`${title} — ${t.fullscreen_title}`}
+                    onClick={() => onOpenLightbox(series, currentIndex)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        onOpenLightbox(series, currentIndex);
+                      }
+                    }}
+                  >
+                    {!isMainImgLoaded && (
+                      <div className="series-stage-shimmer" aria-hidden="true" />
+                    )}
                     <img
-                      className="series-main-img"
+                      key={photoUrl}
+                      ref={(imgEl) => {
+                        if (imgEl && imgEl.complete && imgEl.naturalWidth > 0) {
+                          markPhotoLoaded(photoUrl);
+                        }
+                      }}
+                      className={`series-main-img ${isMainImgLoaded ? 'is-loaded' : 'is-loading'}`}
                       src={photoUrl}
-                      alt={caption}
-                      loading="eager"
+                      alt={caption || title}
+                      width={1600}
+                      height={1000}
+                      loading={seriesIdx === 0 ? 'eager' : 'lazy'}
+                      decoding="async"
+                      fetchPriority={seriesIdx === 0 ? 'high' : 'auto'}
                       referrerPolicy="no-referrer"
+                      onLoad={() => markPhotoLoaded(photoUrl)}
                       onError={(e) => {
                         const target = e.currentTarget;
                         target.onerror = null;
                         target.src = FALLBACK_IMAGE_URL;
+                        markPhotoLoaded(photoUrl);
                       }}
                     />
                   </div>

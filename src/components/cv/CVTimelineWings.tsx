@@ -53,7 +53,8 @@ export const CVExhibitionsWing: React.FC<CVWingProps> = ({ currentLang }) => {
 };
 
 export const CVAwardsWing: React.FC<CVWingProps> = ({ currentLang }) => {
-  const { cvDossier } = useSiteCMS();
+  const { cvDossier, getTranslation } = useSiteCMS();
+  const t = getTranslation(currentLang);
   return (
     <div className="dossier-content-card wing-awards">
       <div className="wing-intro-bar">
@@ -77,7 +78,7 @@ export const CVAwardsWing: React.FC<CVWingProps> = ({ currentLang }) => {
                 {award.badge && <span className="badge-tag">{award.badge}</span>}
                 <span className="badge-tag">
                   <i className="fas fa-trophy text-gold" style={{ marginInlineEnd: 6 }}></i>
-                  {currentLang === 'ar' ? 'تكريم دولي' : 'Honorary Recognition'}
+                  {t.cv_award_badge}
                 </span>
               </div>
               <h4 className="editorial-card-title">
@@ -103,7 +104,8 @@ export const CVAwardsWing: React.FC<CVWingProps> = ({ currentLang }) => {
 };
 
 export const CVGearWing: React.FC<CVWingProps> = ({ currentLang }) => {
-  const { cvDossier } = useSiteCMS();
+  const { cvDossier, getTranslation } = useSiteCMS();
+  const t = getTranslation(currentLang);
   return (
     <div className="dossier-content-card wing-gear">
       <div className="wing-intro-bar">
@@ -123,7 +125,7 @@ export const CVGearWing: React.FC<CVWingProps> = ({ currentLang }) => {
               <div className="editorial-card-header">
                 <span className="badge-tag">
                   <i className="fas fa-toolbox text-gold" style={{ marginInlineEnd: 6 }}></i>
-                  {currentLang === 'ar' ? 'عتاد ميداني متخصص' : 'Field Technical Kit'}
+                  {t.cv_gear_badge}
                 </span>
               </div>
               <h4 className="editorial-card-title">
@@ -152,7 +154,8 @@ export const CVGearWing: React.FC<CVWingProps> = ({ currentLang }) => {
 };
 
 export const CVPartnersWing: React.FC<CVWingProps> = ({ currentLang }) => {
-  const { cvDossier } = useSiteCMS();
+  const { cvDossier, getTranslation } = useSiteCMS();
+  const t = getTranslation(currentLang);
   return (
     <div className="dossier-content-card wing-partners">
       <div className="wing-intro-bar">
@@ -172,7 +175,7 @@ export const CVPartnersWing: React.FC<CVWingProps> = ({ currentLang }) => {
               <div className="editorial-card-header">
                 <span className="badge-tag">
                   <i className="fas fa-shield-alt text-gold" style={{ marginInlineEnd: 6 }}></i>
-                  {currentLang === 'ar' ? 'منظمة وشريك ميداني' : 'Field Partner & Agency'}
+                  {t.cv_partner_badge}
                 </span>
               </div>
               <h4 className="editorial-card-title">{client.name}</h4>

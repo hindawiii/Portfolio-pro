@@ -7,34 +7,27 @@ interface CVManifestoWingProps {
 }
 
 export const CVManifestoWing: React.FC<CVManifestoWingProps> = ({ currentLang }) => {
-  const { cvDossier } = useSiteCMS();
+  const { cvDossier, getTranslation } = useSiteCMS();
+  const t = getTranslation(currentLang);
   return (
     <div className="dossier-content-card wing-manifesto">
       {/* Impact Highlights Matrix */}
       <div className="wing-impact-matrix">
         <div className="impact-matrix-card">
           <span className="matrix-number">8+</span>
-          <span className="matrix-label">
-            {currentLang === 'ar' ? 'سنوات توثيق ميداني' : 'Years Field Experience'}
-          </span>
+          <span className="matrix-label">{t.cv_stat_years_label}</span>
         </div>
         <div className="impact-matrix-card">
           <span className="matrix-number">12+</span>
-          <span className="matrix-label">
-            {currentLang === 'ar' ? 'معرضاً ومحطة دولية' : 'Exhibitions & Stages'}
-          </span>
+          <span className="matrix-label">{t.cv_stat_exhibitions_label}</span>
         </div>
         <div className="impact-matrix-card">
           <span className="matrix-number">15+</span>
-          <span className="matrix-label">
-            {currentLang === 'ar' ? 'منظمة وهيئة شريكة' : 'Institutional Partners'}
-          </span>
+          <span className="matrix-label">{t.cv_stat_partners_label}</span>
         </div>
         <div className="impact-matrix-card">
           <span className="matrix-number">100%</span>
-          <span className="matrix-label">
-            {currentLang === 'ar' ? 'معايير الحماية والكرامة' : 'Protection & Dignity'}
-          </span>
+          <span className="matrix-label">{t.cv_stat_dignity_label}</span>
         </div>
       </div>
 
@@ -43,9 +36,7 @@ export const CVManifestoWing: React.FC<CVManifestoWingProps> = ({ currentLang })
         <div className="cv-statement-box">
           <div className="statement-header-row">
             <i className="fas fa-quote-right quote-accent"></i>
-            <span className="statement-tag">
-              {currentLang === 'ar' ? 'البيان التوثيقي المعتمد' : 'Official Documentary Manifesto'}
-            </span>
+            <span className="statement-tag">{t.cv_manifesto_heading}</span>
           </div>
           <p className="statement-text">
             {currentLang === 'ar' ? cvDossier.artistStatementAr : cvDossier.artistStatementEn}
@@ -57,11 +48,7 @@ export const CVManifestoWing: React.FC<CVManifestoWingProps> = ({ currentLang })
       <div className="wing-section-block">
         <h3 className="sub-title">
           <i className="fas fa-graduation-cap"></i>
-          <span>
-            {currentLang === 'ar'
-              ? 'المؤهلات الأكاديمية والتدريبية'
-              : 'Academic Education & Specialized Training'}
-          </span>
+          <span>{t.cv_education_heading}</span>
         </h3>
         <div className="editorial-narrative-spine">
           {cvDossier.education.map((edu, idx) => (
@@ -77,7 +64,7 @@ export const CVManifestoWing: React.FC<CVManifestoWingProps> = ({ currentLang })
                       className="fas fa-graduation-cap text-gold"
                       style={{ marginInlineEnd: 6 }}
                     ></i>
-                    {currentLang === 'ar' ? 'تأهيل أكاديمي موثق' : 'Accredited Qualification'}
+                    {t.cv_education_badge}
                   </span>
                 </div>
                 <h4 className="editorial-card-title">

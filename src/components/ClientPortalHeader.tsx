@@ -25,7 +25,8 @@ export const ClientPortalHeader: React.FC<ClientPortalHeaderProps> = ({
   isIsolated = true,
   onLogout,
 }) => {
-  const { layout } = useSiteCMS();
+  const { layout, getTranslation } = useSiteCMS();
+  const t = getTranslation(currentLang);
   const brandText =
     currentLang === 'ar'
       ? layout.brandNameAr || DEFAULT_LAYOUT_CONFIG.brandNameAr
@@ -54,7 +55,7 @@ export const ClientPortalHeader: React.FC<ClientPortalHeaderProps> = ({
             {brandRestWords && <span className="brand-accent">{brandRestWords}</span>}
             <span className="client-suite-pill">
               <i className="fas fa-shield-alt"></i>
-              <span>{currentLang === 'ar' ? 'مساحة تسليم العملاء' : 'VIP Client Suite'}</span>
+              <span>{t.portal_suite_pill}</span>
             </span>
           </div>
 
@@ -107,9 +108,7 @@ export const ClientPortalHeader: React.FC<ClientPortalHeaderProps> = ({
             >
               <i className={`fas ${isIsolated ? 'fa-external-link-alt' : 'fa-compress-arrows-alt'}`}></i>
               <span className="action-label-desktop">
-                {isIsolated
-                  ? currentLang === 'ar' ? 'الموقع العام' : 'Public Site'
-                  : currentLang === 'ar' ? 'عزل المساحة' : 'Focus Mode'}
+                {isIsolated ? t.portal_switch_public : t.portal_switch_isolated}
               </span>
             </button>
           )}
@@ -119,11 +118,11 @@ export const ClientPortalHeader: React.FC<ClientPortalHeaderProps> = ({
             type="button"
             className="client-action-btn logout-btn"
             onClick={onLogout}
-            title={currentLang === 'ar' ? 'قفل الجلسة والخروج الآمن' : 'Lock & Exit'}
+            title={t.portal_lock_and_exit}
           >
             <i className="fas fa-lock"></i>
             <span className="action-label-desktop">
-              {currentLang === 'ar' ? 'قفل الجلسة' : 'Lock & Exit'}
+              {t.portal_lock_and_exit}
             </span>
           </button>
         </div>

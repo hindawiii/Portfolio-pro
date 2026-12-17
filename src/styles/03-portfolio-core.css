@@ -220,6 +220,35 @@ body[dir='rtl'] .filter-btn.active::after {
   cursor: pointer;
 }
 
+.series-viewer-stage:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.series-stage-shimmer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    110deg,
+    rgba(var(--accent-rgb), 0.04) 20%,
+    rgba(var(--accent-rgb), 0.14) 50%,
+    rgba(var(--accent-rgb), 0.04) 80%
+  );
+  background-size: 220% 100%;
+  animation: portfolioStageShimmer 1.35s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes portfolioStageShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
 .series-empty-stage {
   min-height: 220px;
   display: flex;
@@ -231,7 +260,7 @@ body[dir='rtl'] .filter-btn.active::after {
   cursor: default;
 }
 
-.series-viewer-stage:hover .series-main-img {
+.series-viewer-stage:hover .series-main-img.is-loaded {
   transform: scale(1.02);
 }
 
@@ -241,8 +270,22 @@ body[dir='rtl'] .filter-btn.active::after {
   object-fit: cover;
   object-position: center;
   display: block;
-  transition: opacity 0.35s ease, transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+  opacity: 0;
+  transition: opacity 0.28s ease, transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
   filter: contrast(104%) brightness(98%);
+}
+
+.series-main-img.is-loaded {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .series-stage-shimmer {
+    animation: none;
+  }
+  .series-main-img {
+    transition: none;
+  }
 }
 
 .series-controls {
@@ -267,7 +310,7 @@ body[dir='rtl'] .filter-btn.active::after {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  transition: all 0.3s ease;
+  transition: border-color 0.22s ease, color 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease, transform 0.18s ease;
 }
 
 .btn-series-nav:hover {
@@ -328,7 +371,7 @@ body[dir='rtl'] .filter-btn.active::after {
   border: 2px solid transparent;
   opacity: 0.6;
   background: #101318;
-  transition: all 0.25s ease;
+  transition: opacity 0.22s ease, transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
   position: relative;
 }
 
@@ -433,7 +476,7 @@ body[dir='rtl'] .filter-btn.active::after {
   cursor: pointer;
   font-size: 0.95rem;
   flex-shrink: 0;
-  transition: all 0.3s ease;
+  transition: border-color 0.22s ease, background-color 0.22s ease, color 0.22s ease, transform 0.22s ease;
 }
 
 .btn-series-expand:hover {

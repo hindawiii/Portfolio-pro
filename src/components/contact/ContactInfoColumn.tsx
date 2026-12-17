@@ -109,7 +109,7 @@ export const ContactInfoColumn: React.FC<ContactInfoColumnProps> = ({
               className={`fas ${copiedEmail ? 'fa-check' : 'fa-copy'}`}
               aria-hidden="true"
             ></i>
-            <span>{copiedEmail ? (isAr ? 'تم النسخ' : 'Copied') : isAr ? 'نسخ' : 'Copy'}</span>
+            <span>{copiedEmail ? t.contact_copied_btn : t.contact_copy_btn}</span>
           </button>
         </div>
 

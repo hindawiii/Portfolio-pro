@@ -248,6 +248,7 @@ export const CVSection: React.FC<CVSectionProps> = ({
             onScroll={handleTrackScroll}
             role="region"
             aria-label={t.cv_title}
+            tabIndex={0}
           >
             {/* Pillar 1: Education */}
             <div className="cv-summary-card">

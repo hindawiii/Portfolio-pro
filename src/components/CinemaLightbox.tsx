@@ -122,15 +122,13 @@ export const CinemaLightbox: React.FC<CinemaLightboxProps> = ({
       : currentPhoto.locationEn || series.locationEn;
 
   const categoryTag =
-    currentLang === 'ar'
-      ? series.category === 'humanitarian'
-        ? 'إنساني'
-        : series.category === 'community'
-        ? 'مجتمعي'
-        : series.category === 'workshops'
-        ? 'ورش عمل'
-        : 'وثائقي'
-      : series.category.toUpperCase();
+    series.category === 'humanitarian'
+      ? t.filter_humanitarian
+      : series.category === 'community'
+      ? t.filter_community
+      : series.category === 'workshops'
+      ? t.filter_workshops
+      : t.filter_documentary;
 
   return (
     <div
@@ -163,24 +161,8 @@ export const CinemaLightbox: React.FC<CinemaLightboxProps> = ({
               type="button"
               className={`lightbox-btn lightbox-btn-theme ${isModalLight ? 'is-light' : ''}`}
               onClick={() => setModalLightingOverride(isModalLight ? 'dark' : 'light')}
-              aria-label={
-                isModalLight
-                  ? currentLang === 'ar'
-                    ? 'التبديل لغرفة العرض الداكنة'
-                    : 'Switch to Darkroom Backdrop'
-                  : currentLang === 'ar'
-                  ? 'التبديل للإضاءة النهارية'
-                  : 'Switch to Daylight Backdrop'
-              }
-              title={
-                isModalLight
-                  ? currentLang === 'ar'
-                    ? 'غرفة العرض الداكنة'
-                    : 'Darkroom View'
-                  : currentLang === 'ar'
-                  ? 'إضاءة المعرض النهارية'
-                  : 'Daylight View'
-              }
+              aria-label={isModalLight ? t.lightbox_theme_dark_label : t.lightbox_theme_light_label}
+              title={isModalLight ? t.lightbox_theme_dark_label : t.lightbox_theme_light_label}
             >
               <i className={`fas ${isModalLight ? 'fa-moon' : 'fa-sun'}`} aria-hidden="true"></i>
             </button>
@@ -259,7 +241,7 @@ export const CinemaLightbox: React.FC<CinemaLightboxProps> = ({
               title={t.lightbox_wallart}
             >
               <i className="fas fa-couch"></i>
-              <span>{currentLang === 'ar' ? 'جدارية' : 'Wall Art'}</span>
+              <span>{t.portfolio_wallart_btn}</span>
             </button>
           )}
 
@@ -273,7 +255,7 @@ export const CinemaLightbox: React.FC<CinemaLightboxProps> = ({
               title={t.lightbox_exif}
             >
               <i className="fas fa-camera-retro"></i>
-              <span>EXIF</span>
+              <span>{t.portfolio_exif_btn}</span>
             </button>
           )}
         </div>

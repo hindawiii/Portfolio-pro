@@ -75,25 +75,11 @@ export const WallArtSimulatorModal: React.FC<WallArtSimulatorModalProps> = ({
                 type="button"
                 className={`wallart-lighting-toggle ${isWallLight ? 'is-light' : ''}`}
                 onClick={() => setWallLightingOverride(isWallLight ? 'dark' : 'light')}
-                aria-label={
-                  isWallLight
-                    ? currentLang === 'ar'
-                      ? 'إضاءة الغرفة الداكنة'
-                      : 'Switch to Darkroom Wall'
-                    : currentLang === 'ar'
-                    ? 'إضاءة الجدار النهاري'
-                    : 'Switch to Daylight Gallery Wall'
-                }
+                aria-label={isWallLight ? t.wallart_light_dark_label : t.wallart_light_day_label}
               >
                 <i className={`fas ${isWallLight ? 'fa-moon' : 'fa-sun'}`} aria-hidden="true"></i>
                 <span>
-                  {isWallLight
-                    ? currentLang === 'ar'
-                      ? 'جدار داكن'
-                      : 'Darkroom'
-                    : currentLang === 'ar'
-                    ? 'جدار نهاري'
-                    : 'Daylight'}
+                  {isWallLight ? t.wallart_light_dark_label : t.wallart_light_day_label}
                 </span>
               </button>
             )}
@@ -151,9 +137,7 @@ export const WallArtSimulatorModal: React.FC<WallArtSimulatorModalProps> = ({
         {/* Simulator Controls */}
         <div className="wallart-controls-bar">
           <div className="wallart-control-group">
-            <span className="control-label">
-              {currentLang === 'ar' ? 'نوع الإطار المتحفي:' : 'Frame Material:'}
-            </span>
+            <span className="control-label">{t.wallart_frame_group_label}</span>
             <div className="control-btn-pills pills-frames">
               <button
                 type="button"
@@ -183,9 +167,7 @@ export const WallArtSimulatorModal: React.FC<WallArtSimulatorModalProps> = ({
           </div>
 
           <div className="wallart-control-group">
-            <span className="control-label">
-              {currentLang === 'ar' ? 'المقاس الفني:' : 'Print Dimension:'}
-            </span>
+            <span className="control-label">{t.wallart_size_group_label}</span>
             <div className="control-btn-pills pills-sizes">
               <button
                 type="button"

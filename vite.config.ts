@@ -63,6 +63,24 @@ export default defineConfig({
   base: resolvedBase,
   appType: 'spa',
   plugins: [react(), createSpaFallback404Plugin(resolvedBase)],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules/firebase') || id.includes('node_modules/@firebase')) {
+            return 'firebase-vendor';
+          }
+          if (
+            id.includes('node_modules/react/') ||
+            id.includes('node_modules/react-dom/') ||
+            id.includes('node_modules/scheduler/')
+          ) {
+            return 'react-vendor';
+          }
+        },
+      },
+    },
+  },
   server: {
     host: '0.0.0.0',
     port: 3000,
@@ -70,3 +88,4 @@ export default defineConfig({
     hmr: process.env.DISABLE_HMR !== 'true',
   },
 });
+

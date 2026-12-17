@@ -14,7 +14,8 @@ export const ClientPortalFooter: React.FC<ClientPortalFooterProps> = ({
   currentLang,
   activeSession,
 }) => {
-  const { seo, layout } = useSiteCMS();
+  const { seo, layout, getTranslation } = useSiteCMS();
+  const t = getTranslation(currentLang);
   const waDigits = (seo.whatsappNumber || DEFAULT_SEO_CONFIG.whatsappNumber).replace(/[^\d]/g, '');
   const contactEmail = seo.contactEmail || DEFAULT_SEO_CONFIG.contactEmail;
   const brandName =
@@ -42,7 +43,7 @@ export const ClientPortalFooter: React.FC<ClientPortalFooterProps> = ({
           <div className="client-footer-card">
             <div className="card-top-header">
               <i className="fas fa-file-contract text-gold"></i>
-              <h5>{currentLang === 'ar' ? 'وثيقة الترخيص وحقوق الاستخدام' : 'Institutional Media License'}</h5>
+              <h5>{t.portal_footer_license_title}</h5>
             </div>
             <p className="card-desc">
               {currentLang === 'ar'
@@ -65,7 +66,7 @@ export const ClientPortalFooter: React.FC<ClientPortalFooterProps> = ({
           <div className="client-footer-card">
             <div className="card-top-header">
               <i className="fas fa-sliders-h text-gold"></i>
-              <h5>{currentLang === 'ar' ? 'المواصفات الفنية للطباعة والتصدير' : 'Technical Print Specifications'}</h5>
+              <h5>{t.portal_footer_specs_title}</h5>
             </div>
             <ul className="tech-specs-list">
               <li>
@@ -103,13 +104,9 @@ export const ClientPortalFooter: React.FC<ClientPortalFooterProps> = ({
           <div className="client-footer-card">
             <div className="card-top-header">
               <i className="fas fa-hand-holding-heart text-gold"></i>
-              <h5>{currentLang === 'ar' ? 'أخلاقيات التوثيق والدعم المباشر' : 'Ethics & Dedicated Support'}</h5>
+              <h5>{t.portal_footer_ethics_title}</h5>
             </div>
-            <p className="card-desc">
-              {currentLang === 'ar'
-                ? 'خاضعة لمعايير حماية الطفل، والموافقة المستنيرة، وصون الكرامة الإنسانية. لأي طلبات تعديل خاصة أو ملفات RAW إضافية:'
-                : 'Compliant with child protection protocols and informed consent. For custom color grades or additional RAW files:'}
-            </p>
+            <p className="card-desc">{t.portal_footer_ethics_desc}</p>
             <div className="client-support-links">
               <a
                 href={`https://wa.me/${waDigits}?text=${encodeURIComponent(
@@ -122,7 +119,7 @@ export const ClientPortalFooter: React.FC<ClientPortalFooterProps> = ({
                 className="footer-support-btn whatsapp-btn"
               >
                 <i className="fab fa-whatsapp"></i>
-                <span>{currentLang === 'ar' ? 'الدعم الفوري للمهمة' : 'Mission Hotline'}</span>
+                <span>{t.portal_footer_hotline}</span>
               </a>
 
               <a
@@ -132,7 +129,7 @@ export const ClientPortalFooter: React.FC<ClientPortalFooterProps> = ({
                 className="footer-support-btn email-btn"
               >
                 <i className="fas fa-envelope"></i>
-                <span>{currentLang === 'ar' ? 'البريد الرسمي' : 'Official Email'}</span>
+                <span>{t.portal_footer_email}</span>
               </a>
             </div>
           </div>
@@ -143,14 +140,10 @@ export const ClientPortalFooter: React.FC<ClientPortalFooterProps> = ({
           <div className="bottom-credentials">
             <span className="bottom-photographer">{brandName}</span>
             <span className="bottom-dot">·</span>
-            <span className="bottom-role">
-              {currentLang === 'ar' ? 'مصورة وثائقية معتمدة' : 'Accredited Documentary Photographer'}
-            </span>
+            <span className="bottom-role">{t.arch_role}</span>
           </div>
 
-          <div className="bottom-copy">
-            © 2026 {currentLang === 'ar' ? 'جميع حقوق الأرشيف والتسليم محفوظة للمصورة والجهة الشريكة.' : 'All visual archival rights reserved.'}
-          </div>
+          <div className="bottom-copy">© 2026 {t.portal_footer_copy}</div>
         </div>
       </div>
     </footer>

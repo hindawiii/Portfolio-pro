@@ -104,7 +104,7 @@ export const PortalProofCard: React.FC<PortalProofCardProps> = ({
             title={t.portal_view_wallart}
           >
             <i className="fas fa-couch"></i>
-            <span>{currentLang === 'ar' ? 'جدارية' : 'Wall Art'}</span>
+            <span>{t.portfolio_wallart_btn}</span>
           </button>
         )}
 
@@ -116,7 +116,7 @@ export const PortalProofCard: React.FC<PortalProofCardProps> = ({
             title={t.portal_view_exif}
           >
             <i className="fas fa-camera"></i>
-            <span>EXIF</span>
+            <span>{t.portfolio_exif_btn}</span>
           </button>
         )}
 
@@ -128,13 +128,7 @@ export const PortalProofCard: React.FC<PortalProofCardProps> = ({
         >
           <i className="fas fa-comment-dots"></i>
           <span>
-            {hasNote
-              ? currentLang === 'ar'
-                ? 'ملاحظة ✓'
-                : 'Note ✓'
-              : currentLang === 'ar'
-              ? 'ملاحظة'
-              : 'Note'}
+            {hasNote ? t.portal_note_saved_badge : t.portal_note_btn}
           </span>
         </button>
 
@@ -157,9 +151,7 @@ export const PortalProofCard: React.FC<PortalProofCardProps> = ({
         </div>
 
         <div className="proof-rating-row">
-          <span className="proof-rating-label">
-            {currentLang === 'ar' ? 'التقييم:' : 'Rating:'}
-          </span>
+          <span className="proof-rating-label">{t.portal_rating_label}</span>
           <div
             className="proof-stars-group"
             role="group"
@@ -205,10 +197,7 @@ export const PortalProofCard: React.FC<PortalProofCardProps> = ({
           <div className="proof-saved-note-pill">
             <i className="fas fa-comment-alt"></i>
             <div className="note-text-content">
-              <strong>
-                {currentLang === 'ar' ? 'ملاحظة العميل للريتاتش:' : 'Retouch note:'}
-              </strong>{' '}
-              {savedNote}
+              <strong>{t.portal_retouch_note_prefix}</strong> {savedNote}
             </div>
             <button
               type="button"
@@ -232,7 +221,7 @@ export const PortalProofCard: React.FC<PortalProofCardProps> = ({
             />
             <div className="note-composer-actions">
               <button type="button" className="note-btn-cancel" onClick={onCancelNote}>
-                {currentLang === 'ar' ? 'إلغاء' : 'Cancel'}
+                {t.portal_cancel_btn}
               </button>
               <button
                 type="button"
