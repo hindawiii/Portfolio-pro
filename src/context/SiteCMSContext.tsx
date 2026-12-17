@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { onAuthStateChanged, signInWithPopup, signOut, User } from 'firebase/auth';
 import { auth, checkFirestoreReachable, googleAuthProvider } from '../lib/firebase';
 import {
@@ -255,35 +255,63 @@ export const SiteCMSProvider: React.FC<{ children: React.ReactNode }> = ({ child
     [content]
   );
 
+  const contextValue = useMemo<SiteCMSContextValue>(
+    () => ({
+      user,
+      isAdmin,
+      authReady,
+      cloudLoaded,
+      theme,
+      activeThemeMode,
+      layout,
+      seo,
+      content,
+      catalog,
+      portfolioSeries,
+      cvDossier,
+      signInAdmin,
+      signOutAdmin,
+      refreshCloudData,
+      toggleThemeMode,
+      previewTheme,
+      saveTheme,
+      saveLayout,
+      saveSeo,
+      saveContent,
+      saveCatalog,
+      saveCV,
+      getTranslation,
+    }),
+    [
+      user,
+      isAdmin,
+      authReady,
+      cloudLoaded,
+      theme,
+      activeThemeMode,
+      layout,
+      seo,
+      content,
+      catalog,
+      portfolioSeries,
+      cvDossier,
+      signInAdmin,
+      signOutAdmin,
+      refreshCloudData,
+      toggleThemeMode,
+      previewTheme,
+      saveTheme,
+      saveLayout,
+      saveSeo,
+      saveContent,
+      saveCatalog,
+      saveCV,
+      getTranslation,
+    ]
+  );
+
   return (
-    <SiteCMSContext.Provider
-      value={{
-        user,
-        isAdmin,
-        authReady,
-        cloudLoaded,
-        theme,
-        activeThemeMode,
-        layout,
-        seo,
-        content,
-        catalog,
-        portfolioSeries,
-        cvDossier,
-        signInAdmin,
-        signOutAdmin,
-        refreshCloudData,
-        toggleThemeMode,
-        previewTheme,
-        saveTheme,
-        saveLayout,
-        saveSeo,
-        saveContent,
-        saveCatalog,
-        saveCV,
-        getTranslation,
-      }}
-    >
+    <SiteCMSContext.Provider value={contextValue}>
       {children}
     </SiteCMSContext.Provider>
   );

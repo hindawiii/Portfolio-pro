@@ -61,12 +61,8 @@ export const PortalLockScreen: React.FC<PortalLockScreenProps> = ({
             <i className={`fas ${isLockedOut ? 'fa-shield-alt' : 'fa-lock'}`}></i>
           </div>
 
-          <h3>{isAr ? 'دخول العملاء' : 'Client Access'}</h3>
-          <p>
-            {isAr
-              ? 'أدخل الرمز السري من 6 أرقام لفتح جلستك.'
-              : 'Enter your 6-digit PIN to access your gallery.'}
-          </p>
+          <h3>{t.portal_lock_title}</h3>
+          <p>{t.portal_lock_subtitle}</p>
 
           <form onSubmit={onUnlock} className="portal-pin-form">
             <SegmentedPinVault
@@ -148,7 +144,7 @@ export const PortalLockScreen: React.FC<PortalLockScreenProps> = ({
                 onClick={() => setShowRecovery(true)}
               >
                 <i className="fas fa-life-ring"></i>
-                <span>{isAr ? 'نسيت الرمز؟' : 'Forgot PIN?'}</span>
+                <span>{t.portal_forgot_pin}</span>
               </button>
             </div>
           </form>
@@ -164,13 +160,7 @@ export const PortalLockScreen: React.FC<PortalLockScreenProps> = ({
               >
                 <i className={`fas ${showDemoPreview ? 'fa-chevron-up' : 'fa-eye'}`}></i>
                 <span>
-                  {isAr
-                    ? showDemoPreview
-                      ? 'إخفاء المعاينة'
-                      : 'معاينة تجريبية'
-                    : showDemoPreview
-                    ? 'Hide Preview'
-                    : 'Sample Preview'}
+                  {showDemoPreview ? t.portal_sample_hide : t.portal_sample_show}
                 </span>
               </button>
 

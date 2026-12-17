@@ -223,7 +223,6 @@ body[dir="rtl"] {
   text-wrap: balance;
   overflow-wrap: break-word;
   text-shadow: none;
-  will-change: filter;
 }
 
 body[dir="rtl"] .loader-text {
@@ -327,9 +326,12 @@ body[dir="rtl"] .loader-bar-inner {
   border: 1px solid var(--accent);
   border-radius: 6px;
   position: fixed;
+  top: 0;
+  left: 0;
   pointer-events: none;
   z-index: 9998;
-  transition: transform 0.15s ease, width 0.3s ease, height 0.3s ease, border-color 0.3s ease;
+  will-change: transform;
+  transition: width 0.25s ease, height 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
   mix-blend-mode: difference;
 }
 
@@ -486,7 +488,7 @@ body[dir="rtl"] .loader-bar-inner {
   gap: 6px;
   cursor: pointer;
   text-decoration: none;
-  transition: all 0.25s ease;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
   white-space: nowrap;
 }
 
@@ -556,7 +558,7 @@ body[dir="rtl"] .loader-bar-inner {
   height: 2px;
   background: var(--text-primary);
   border-radius: 2px;
-  transition: all 0.3s ease;
+  transition: transform 0.25s ease, opacity 0.25s ease;
   display: block;
 }
 
@@ -581,7 +583,7 @@ body[dir="rtl"] .loader-bar-inner {
 .nav-social a {
   color: var(--text-muted);
   font-size: 0.95rem;
-  transition: all 0.3s ease;
+  transition: color 0.25s ease, border-color 0.25s ease, background-color 0.25s ease, transform 0.25s ease;
   width: 36px;
   height: 36px;
   display: inline-flex;

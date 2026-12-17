@@ -49,3 +49,11 @@
   --space-card-padding: clamp(1.25rem, 2.8vw, 1.85rem);
   --space-section-block: clamp(2.15rem, 3.6vw, 3.25rem);
 }
+
+/* Instant zero-lag theme mode switching: prevents 60+ simultaneous transition storms */
+[data-theme-switching="true"] *,
+[data-theme-switching="true"] *::before,
+[data-theme-switching="true"] *::after {
+  transition-duration: 0.001ms !important;
+}
+

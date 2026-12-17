@@ -69,6 +69,10 @@ const BLUEPRINT_TEXT_PROPS = [
   '--text-micro',
 ];
 
+let lastFontSignature = '';
+let lastBlueprintSignature = '';
+let themeSwitchRafId = 0;
+
 /**
  * Applies a complete harmonized SiteThemeConfig (60-30-10 colors, typography or custom font pair,
  * and optional Geometric Blueprint px scales & clearances) onto :root with zero-crash protection.
@@ -98,6 +102,17 @@ export function applySiteTheme(config: SiteThemeConfig = DEFAULT_THEME_CONFIG): 
         ? hexToRgbTuple(config.customAccent)
         : activeTokens.accentRgb;
 
+      const previousMode = root.dataset.themeMode;
+      const isModeFlip = Boolean(previousMode && previousMode !== activeMode);
+
+      // Pause transition storms across 60+ cards/buttons while CSS custom properties flip in one frame
+      if (isModeFlip) {
+        if (themeSwitchRafId) {
+          window.cancelAnimationFrame(themeSwitchRafId);
+        }
+        root.dataset.themeSwitching = 'true';
+      }
+
       // 1. Color Tokens (60-30-10)
       root.dataset.themeMode = activeMode;
       root.dataset.paletteId = config.paletteId || presetPalette.id;
@@ -123,61 +138,84 @@ export function applySiteTheme(config: SiteThemeConfig = DEFAULT_THEME_CONFIG): 
         `0 8px 30px rgba(${effectiveAccentRgb}, 0.22)`
       );
 
-      // 2. Typography Pairing Tokens (Preset OR Custom Library Pair)
-      if (config.customFonts) {
-        const dispAr = findFontEntry(config.customFonts.displayAr) || ARABIC_FONTS[0];
-        const bodyAr = findFontEntry(config.customFonts.bodyAr) || ARABIC_FONTS[0];
-        const dispEn = findFontEntry(config.customFonts.displayEn) || ENGLISH_FONTS[0];
-        const bodyEn = findFontEntry(config.customFonts.bodyEn) || ENGLISH_FONTS[1];
-
-        [dispAr, bodyAr, dispEn, bodyEn].forEach((font) => {
-          ensureGoogleFontLoaded(font.googleQuery, font.id);
+      if (isModeFlip) {
+        themeSwitchRafId = window.requestAnimationFrame(() => {
+          themeSwitchRafId = window.requestAnimationFrame(() => {
+            delete root.dataset.themeSwitching;
+            themeSwitchRafId = 0;
+          });
         });
-
-        root.style.setProperty('--font-display-en', dispEn.cssFamily);
-        root.style.setProperty('--font-display-ar', dispAr.cssFamily);
-        root.style.setProperty('--font-body-en', bodyEn.cssFamily);
-        root.style.setProperty('--font-body-ar', bodyAr.cssFamily);
-      } else {
-        const typography =
-          TYPOGRAPHY_PAIRING_PRESETS.find((t) => t.id === config.typographyId) ||
-          TYPOGRAPHY_PAIRING_PRESETS[0];
-        ensureGoogleFontLoaded(typography.googleFontsQuery, typography.id);
-        root.style.setProperty('--font-display-en', typography.tokens.fontDisplayEn);
-        root.style.setProperty('--font-display-ar', typography.tokens.fontDisplayAr);
-        root.style.setProperty('--font-body-en', typography.tokens.fontBodyEn);
-        root.style.setProperty('--font-body-ar', typography.tokens.fontBodyAr);
       }
 
-      // 3. Geometric Blueprint Typography Scale & Safe Vertical Rhythm
-      const bp = config.blueprint;
-      if (bp?.enabled) {
-        root.style.setProperty('--text-hero', buildFluidClampFromPx(bp.heroDisplayPx, 0.5, 34));
-        root.style.setProperty('--text-section', buildFluidClampFromPx(bp.sectionHeadingPx, 0.56, 28));
-        root.style.setProperty('--text-h2', buildFluidClampFromPx(Math.round(bp.cardHeadingPx * 1.32), 0.72, 21));
-        root.style.setProperty('--text-h3', buildFluidClampFromPx(bp.cardHeadingPx, 0.82, 18));
-        root.style.setProperty('--text-h4', buildFluidClampFromPx(Math.max(16, bp.cardHeadingPx - 4), 0.88, 16));
-        root.style.setProperty('--text-body-lg', buildFluidClampFromPx(bp.bodyPx + 2, 0.92, 15));
-        root.style.setProperty('--text-body', buildFluidClampFromPx(bp.bodyPx, 0.92, 14));
-        root.style.setProperty('--text-caption', buildFluidClampFromPx(bp.captionPx, 0.92, 12));
-        root.style.setProperty('--text-micro', buildFluidClampFromPx(Math.max(12, bp.captionPx - 1), 0.95, 11));
+      // 2. Typography Pairing Tokens (skip work if unchanged across color/mode toggles)
+      const nextFontSignature = config.customFonts
+        ? `custom:${config.customFonts.displayAr}|${config.customFonts.bodyAr}|${config.customFonts.displayEn}|${config.customFonts.bodyEn}`
+        : `preset:${config.typographyId || TYPOGRAPHY_PAIRING_PRESETS[0].id}`;
 
-        root.style.setProperty('--leading-ar', String(bp.leadingAr));
-        root.style.setProperty('--leading-en', String(bp.leadingEn));
-        root.style.setProperty('--space-heading-body', buildFluidClampFromPx(bp.headingToBodyPx, 0.72, 10));
-        root.style.setProperty('--space-paragraph-gap', buildFluidClampFromPx(bp.paragraphGapPx, 0.78, 12));
-        root.style.setProperty('--space-card-padding', buildFluidClampFromPx(bp.cardPaddingPx, 0.72, 16));
-        root.style.setProperty('--space-section-block', buildFluidClampFromPx(bp.sectionBlockPx, 0.65, 28));
-      } else {
-        BLUEPRINT_TEXT_PROPS.forEach((prop) => root.style.removeProperty(prop));
-        const rhythm =
-          RHYTHM_PRESETS.find((r) => r.id === config.rhythmId) || RHYTHM_PRESETS[1];
-        root.style.setProperty('--leading-ar', rhythm.tokens.leadingAr);
-        root.style.setProperty('--leading-en', rhythm.tokens.leadingEn);
-        root.style.setProperty('--space-heading-body', rhythm.tokens.headingToBody);
-        root.style.setProperty('--space-paragraph-gap', rhythm.tokens.paragraphGap);
-        root.style.setProperty('--space-card-padding', rhythm.tokens.cardPadding);
-        root.style.setProperty('--space-section-block', rhythm.tokens.sectionBlock);
+      if (nextFontSignature !== lastFontSignature) {
+        lastFontSignature = nextFontSignature;
+        if (config.customFonts) {
+          const dispAr = findFontEntry(config.customFonts.displayAr) || ARABIC_FONTS[0];
+          const bodyAr = findFontEntry(config.customFonts.bodyAr) || ARABIC_FONTS[0];
+          const dispEn = findFontEntry(config.customFonts.displayEn) || ENGLISH_FONTS[0];
+          const bodyEn = findFontEntry(config.customFonts.bodyEn) || ENGLISH_FONTS[1];
+
+          [dispAr, bodyAr, dispEn, bodyEn].forEach((font) => {
+            ensureGoogleFontLoaded(font.googleQuery, font.id);
+          });
+
+          root.style.setProperty('--font-display-en', dispEn.cssFamily);
+          root.style.setProperty('--font-display-ar', dispAr.cssFamily);
+          root.style.setProperty('--font-body-en', bodyEn.cssFamily);
+          root.style.setProperty('--font-body-ar', bodyAr.cssFamily);
+        } else {
+          const typography =
+            TYPOGRAPHY_PAIRING_PRESETS.find((t) => t.id === config.typographyId) ||
+            TYPOGRAPHY_PAIRING_PRESETS[0];
+          ensureGoogleFontLoaded(typography.googleFontsQuery, typography.id);
+          root.style.setProperty('--font-display-en', typography.tokens.fontDisplayEn);
+          root.style.setProperty('--font-display-ar', typography.tokens.fontDisplayAr);
+          root.style.setProperty('--font-body-en', typography.tokens.fontBodyEn);
+          root.style.setProperty('--font-body-ar', typography.tokens.fontBodyAr);
+        }
+      }
+
+      // 3. Geometric Blueprint Typography Scale & Safe Vertical Rhythm (skip if unchanged)
+      const bp = config.blueprint;
+      const nextBlueprintSignature = bp?.enabled
+        ? `bp:${bp.heroDisplayPx}|${bp.sectionHeadingPx}|${bp.cardHeadingPx}|${bp.bodyPx}|${bp.captionPx}|${bp.leadingAr}|${bp.leadingEn}|${bp.headingToBodyPx}|${bp.paragraphGapPx}|${bp.cardPaddingPx}|${bp.sectionBlockPx}`
+        : `rhythm:${config.rhythmId || 'balanced'}`;
+
+      if (nextBlueprintSignature !== lastBlueprintSignature) {
+        lastBlueprintSignature = nextBlueprintSignature;
+        if (bp?.enabled) {
+          root.style.setProperty('--text-hero', buildFluidClampFromPx(bp.heroDisplayPx, 0.5, 34));
+          root.style.setProperty('--text-section', buildFluidClampFromPx(bp.sectionHeadingPx, 0.56, 28));
+          root.style.setProperty('--text-h2', buildFluidClampFromPx(Math.round(bp.cardHeadingPx * 1.32), 0.72, 21));
+          root.style.setProperty('--text-h3', buildFluidClampFromPx(bp.cardHeadingPx, 0.82, 18));
+          root.style.setProperty('--text-h4', buildFluidClampFromPx(Math.max(16, bp.cardHeadingPx - 4), 0.88, 16));
+          root.style.setProperty('--text-body-lg', buildFluidClampFromPx(bp.bodyPx + 2, 0.92, 15));
+          root.style.setProperty('--text-body', buildFluidClampFromPx(bp.bodyPx, 0.92, 14));
+          root.style.setProperty('--text-caption', buildFluidClampFromPx(bp.captionPx, 0.92, 12));
+          root.style.setProperty('--text-micro', buildFluidClampFromPx(Math.max(12, bp.captionPx - 1), 0.95, 11));
+
+          root.style.setProperty('--leading-ar', String(bp.leadingAr));
+          root.style.setProperty('--leading-en', String(bp.leadingEn));
+          root.style.setProperty('--space-heading-body', buildFluidClampFromPx(bp.headingToBodyPx, 0.72, 10));
+          root.style.setProperty('--space-paragraph-gap', buildFluidClampFromPx(bp.paragraphGapPx, 0.78, 12));
+          root.style.setProperty('--space-card-padding', buildFluidClampFromPx(bp.cardPaddingPx, 0.72, 16));
+          root.style.setProperty('--space-section-block', buildFluidClampFromPx(bp.sectionBlockPx, 0.65, 28));
+        } else {
+          BLUEPRINT_TEXT_PROPS.forEach((prop) => root.style.removeProperty(prop));
+          const rhythm =
+            RHYTHM_PRESETS.find((r) => r.id === config.rhythmId) || RHYTHM_PRESETS[1];
+          root.style.setProperty('--leading-ar', rhythm.tokens.leadingAr);
+          root.style.setProperty('--leading-en', rhythm.tokens.leadingEn);
+          root.style.setProperty('--space-heading-body', rhythm.tokens.headingToBody);
+          root.style.setProperty('--space-paragraph-gap', rhythm.tokens.paragraphGap);
+          root.style.setProperty('--space-card-padding', rhythm.tokens.cardPadding);
+          root.style.setProperty('--space-section-block', rhythm.tokens.sectionBlock);
+        }
       }
     },
     undefined,

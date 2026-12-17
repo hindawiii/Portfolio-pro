@@ -353,7 +353,7 @@ export const BookingInquiryForm: React.FC<BookingInquiryFormProps> = ({
           <div className="selected-service-info">
             <i className="fas fa-sparkles" aria-hidden="true"></i>
             <span>
-              <strong>{isAr ? 'الخدمة المختارة:' : 'Selected Service:'}</strong>{' '}
+              <strong>{t.booking_selected_service_label}</strong>{' '}
               {selectedServiceTitle}
             </span>
           </div>

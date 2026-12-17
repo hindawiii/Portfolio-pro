@@ -19,7 +19,8 @@ export const PinRecoveryPanel: React.FC<PinRecoveryPanelProps> = ({
   onShowToast,
 }) => {
   const isAr = currentLang === 'ar';
-  const { seo, layout } = useSiteCMS();
+  const { seo, layout, getTranslation } = useSiteCMS();
+  const t = getTranslation(currentLang);
 
   const [channel, setChannel] = useState<RecoveryChannel>('whatsapp');
   const [name, setName] = useState('');
@@ -147,24 +148,16 @@ export const PinRecoveryPanel: React.FC<PinRecoveryPanelProps> = ({
       <div className="portal-recovery-head">
         <button type="button" className="portal-recovery-back" onClick={onBackToLock}>
           <i className={`fas ${isAr ? 'fa-arrow-right' : 'fa-arrow-left'}`}></i>
-          <span>{isAr ? 'العودة لإدخال الرمز' : 'Back to PIN Entry'}</span>
+          <span>{t.portal_recovery_back}</span>
         </button>
         <span className="portal-recovery-badge">
           <i className="fas fa-user-check"></i>
-          <span>{isAr ? 'تحقق آمن' : 'Verified Recovery'}</span>
+          <span>{t.portal_recovery_badge}</span>
         </span>
       </div>
 
-      <h4>
-        {isAr
-          ? 'استرجاع رمز الوصول السري (PIN)'
-          : 'Recover Private Session PIN'}
-      </h4>
-      <p className="portal-recovery-sub">
-        {isAr
-          ? 'حفاظاً على خصوصية صوركم، لا تُعرض رموز الجلسات تلقائياً. اختر وسيلة التحقق وسيتم تأكيد هويتك وإعادة إرسال الرمز فوراً.'
-          : 'For archive privacy, PINs are never exposed publicly. Verify your project details below to receive your PIN via WhatsApp or Email.'}
-      </p>
+      <h4>{t.portal_recovery_title}</h4>
+      <p className="portal-recovery-sub">{t.portal_recovery_subtitle}</p>
 
       {submitted ? (
         <div className="portal-recovery-success">
@@ -286,9 +279,7 @@ export const PinRecoveryPanel: React.FC<PinRecoveryPanelProps> = ({
                 ? isAr
                   ? 'جاري إرسال طلب الاسترجاع...'
                   : 'Sending recovery request...'
-                : isAr
-                ? 'تأكيد وإرسال طلب الاسترجاع'
-                : 'Submit Secure Recovery Request'}
+                : t.portal_recovery_submit}
             </span>
           </button>
         </form>

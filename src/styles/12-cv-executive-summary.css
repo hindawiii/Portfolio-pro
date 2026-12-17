@@ -21,6 +21,12 @@
   gap: 18px;
 }
 
+.cv-summary-grid:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 20px;
+}
+
 .cv-summary-card {
   background: linear-gradient(180deg, rgba(16, 21, 29, 0.85) 0%, rgba(10, 13, 18, 0.95) 100%);
   border: 1px solid rgba(226, 177, 112, 0.22);

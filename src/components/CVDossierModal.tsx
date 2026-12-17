@@ -169,20 +169,14 @@ export const CVDossierModal: React.FC<CVDossierModalProps> = ({
             <div className="dossier-profile-text">
               <div className="dossier-badge-row">
                 <span className="dossier-pill-gold">
-                  <i className="fas fa-certificate"></i>{' '}
-                  {currentLang === 'ar' ? 'سيرة معتمدة رسمياً' : 'Official Verified Dossier'}
+                  <i className="fas fa-certificate"></i> {t.cv_modal_verified_badge}
                 </span>
                 <span className="accredited-archive-stamp">
-                  <i className="fas fa-stamp"></i>{' '}
-                  {currentLang === 'ar' ? 'أرشيف توثيقي معتمد' : 'Accredited Archive'}
+                  <i className="fas fa-stamp"></i> {t.cv_modal_archive_badge}
                 </span>
               </div>
               <h2 className="dossier-name">{brandDisplay}</h2>
-              <p className="dossier-sub">
-                {currentLang === 'ar'
-                  ? 'خبرة ميدانية موثقة في صحافة الصورة، التنمية، وتضخيم أصوات المجتمعات'
-                  : 'Documentary Storyteller · Visual Journalist · Community Trainer'}
-              </p>
+              <p className="dossier-sub">{t.cv_modal_subtitle}</p>
             </div>
           </div>
 
@@ -193,19 +187,19 @@ export const CVDossierModal: React.FC<CVDossierModalProps> = ({
                 type="button"
                 className="btn btn-outline dossier-btn-sm"
                 onClick={handleCopyBio}
-                title={currentLang === 'ar' ? 'نسخ البيان' : 'Copy Bio'}
+                title={t.cv_modal_copy_bio}
               >
                 <i className="far fa-copy"></i>
-                <span>{currentLang === 'ar' ? 'نسخ البيان' : 'Copy Bio'}</span>
+                <span>{t.cv_modal_copy_bio}</span>
               </button>
               <button
                 type="button"
                 className="btn btn-outline dossier-btn-sm"
                 onClick={handlePrint}
-                title={currentLang === 'ar' ? 'طباعة' : 'Print'}
+                title={t.cv_modal_print}
               >
                 <i className="fas fa-print"></i>
-                <span>{currentLang === 'ar' ? 'طباعة' : 'Print'}</span>
+                <span>{t.cv_modal_print}</span>
               </button>
               <button
                 type="button"
@@ -280,7 +274,7 @@ export const CVDossierModal: React.FC<CVDossierModalProps> = ({
                       <i className="fas fa-print"></i>
                     </span>
                     <span className="dossier-menu-text">
-                      <strong>{currentLang === 'ar' ? 'طباعة السيرة' : 'Print Dossier'}</strong>
+                      <strong>{t.cv_modal_print}</strong>
                       <small>
                         {currentLang === 'ar' ? 'معاينة وطباعة مباشرة' : 'Print official view'}
                       </small>
@@ -297,7 +291,7 @@ export const CVDossierModal: React.FC<CVDossierModalProps> = ({
                       <i className="far fa-copy"></i>
                     </span>
                     <span className="dossier-menu-text">
-                      <strong>{currentLang === 'ar' ? 'نسخ البيان الفني' : 'Copy Bio'}</strong>
+                      <strong>{t.cv_modal_copy_bio}</strong>
                       <small>
                         {currentLang === 'ar' ? 'نسخ النص التعريفي للحافظة' : 'Copy artist statement'}
                       </small>

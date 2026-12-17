@@ -53,7 +53,7 @@ export const ClientSessionRibbon: React.FC<ClientSessionRibbonProps> = ({
           <span className="ribbon-pulse"></span>
           <i className="fas fa-user-shield"></i>
           <span className="ribbon-title">
-            {currentLang === 'ar' ? 'جلسة عميل نشطة:' : 'Active Client Session:'}{' '}
+            {t.portal_ribbon_active_label}{' '}
             <strong>{currentLang === 'ar' ? session.clientNameAr : session.clientNameEn}</strong>
           </span>
         </div>

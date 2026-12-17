@@ -94,7 +94,7 @@ export const PortalSessionWorkspace: React.FC<PortalSessionWorkspaceProps> = ({
             {isCloudSession && (
               <div className="session-pin-badge">
                 <i className="fas fa-cloud"></i>
-                <span>{currentLang === 'ar' ? 'مزامنة سحابية حية' : 'Live Cloud Sync'}</span>
+                <span>{t.portal_cloud_sync_badge}</span>
               </div>
             )}
           </div>
@@ -145,7 +145,7 @@ export const PortalSessionWorkspace: React.FC<PortalSessionWorkspaceProps> = ({
             }
           >
             <i className="fas fa-link"></i>
-            <span>{currentLang === 'ar' ? 'مشاركة الرابط' : 'Share Link'}</span>
+            <span>{t.portal_share_link_btn}</span>
           </button>
           <button
             type="button"
@@ -227,9 +227,7 @@ export const PortalSessionWorkspace: React.FC<PortalSessionWorkspaceProps> = ({
           >
             <i className="fas fa-star"></i>
             <span>
-              {currentLang === 'ar'
-                ? `4★+ (${highRatedCount})`
-                : `4★+ Picks (${highRatedCount})`}
+              {t.portal_rated_filter} ({highRatedCount})
             </span>
           </button>
         </div>
@@ -269,26 +267,18 @@ export const PortalSessionWorkspace: React.FC<PortalSessionWorkspaceProps> = ({
               </div>
               <h4>
                 {isFavEmpty
-                  ? currentLang === 'ar'
-                    ? 'لم يتم تحديد صور مفضلة بعد'
-                    : 'No Favorites Selected Yet'
+                  ? t.portal_empty_fav_title
                   : isRatedEmpty
-                  ? currentLang === 'ar'
-                    ? 'لا توجد صور بتقييم 4 نجوم فأكثر بعد'
-                    : 'No 4★+ Rated Proofs Yet'
+                  ? t.portal_empty_rated_title
                   : currentLang === 'ar'
                   ? 'لا توجد صور مرفوعة في هذه الجلسة بعد'
                   : 'No Photos Uploaded in This Session Yet'}
               </h4>
               <p>
                 {isFavEmpty
-                  ? currentLang === 'ar'
-                    ? 'اضغط على أيقونة القلب فوق أي صورة لاختيارها ضمن قائمة الاعتماد النهائي.'
-                    : 'Click the heart badge on any proof to shortlist it for final delivery.'
+                  ? t.portal_empty_fav_desc
                   : isRatedEmpty
-                  ? currentLang === 'ar'
-                    ? 'استخدم شريط النجوم أسفل كل صورة لترتيب أولويات المعالجة والتعديل.'
-                    : 'Use the star rating strip on any proof card to prioritize retouching picks.'
+                  ? t.portal_empty_rated_desc
                   : currentLang === 'ar'
                   ? 'يرجى التواصل مع الاستوديو لإتمام رفع المسلمات البصرية.'
                   : 'Please contact the studio to confirm gallery delivery upload.'}

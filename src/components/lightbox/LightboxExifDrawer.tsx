@@ -1,5 +1,6 @@
 import React from 'react';
 import { Language, PhotoItem } from '../../types';
+import { useSiteCMS } from '../../context/SiteCMSContext';
 
 interface LightboxExifDrawerProps {
   currentLang: Language;
@@ -14,6 +15,9 @@ export const LightboxExifDrawer: React.FC<LightboxExifDrawerProps> = ({
   photoLocation,
   onClose,
 }) => {
+  const { getTranslation } = useSiteCMS();
+  const t = getTranslation(currentLang);
+
   return (
     <div className="lightbox-exif-backdrop" onClick={onClose}>
       <div className="lightbox-exif-drawer" onClick={(e) => e.stopPropagation()}>
@@ -21,17 +25,13 @@ export const LightboxExifDrawer: React.FC<LightboxExifDrawerProps> = ({
         <div className="exif-header">
           <div className="exif-header-title">
             <i className="fas fa-camera"></i>
-            <h5>
-              {currentLang === 'ar'
-                ? 'البيانات التقنية للكادر (EXIF)'
-                : 'Technical Capture Data (EXIF)'}
-            </h5>
+            <h5>{t.portfolio_exif_title}</h5>
           </div>
           <button
             type="button"
             className="exif-close"
             onClick={onClose}
-            aria-label="Close EXIF"
+            aria-label={t.lightbox_close}
           >
             <i className="fas fa-times"></i>
           </button>
@@ -40,38 +40,34 @@ export const LightboxExifDrawer: React.FC<LightboxExifDrawerProps> = ({
         <div className="exif-grid">
           <div className="exif-item">
             <span className="exif-label">
-              <i className="fas fa-camera-retro"></i>{' '}
-              {currentLang === 'ar' ? 'الكاميرا' : 'Camera'}
+              <i className="fas fa-camera-retro"></i> {t.portfolio_exif_camera}
             </span>
             <span className="exif-value">
-              {photo.camera || (currentLang === 'ar' ? 'غير مضمّن في الملف' : 'Not embedded')}
+              {photo.camera || t.portfolio_exif_empty}
             </span>
           </div>
 
           <div className="exif-item">
             <span className="exif-label">
-              <i className="fas fa-circle-notch"></i>{' '}
-              {currentLang === 'ar' ? 'العدسة' : 'Lens'}
+              <i className="fas fa-circle-notch"></i> {t.portfolio_exif_lens}
             </span>
             <span className="exif-value">
-              {photo.lens || (currentLang === 'ar' ? 'غير مضمّن في الملف' : 'Not embedded')}
+              {photo.lens || t.portfolio_exif_empty}
             </span>
           </div>
 
           <div className="exif-item">
             <span className="exif-label">
-              <i className="fas fa-sliders-h"></i>{' '}
-              {currentLang === 'ar' ? 'إعدادات التعريض' : 'Exposure'}
+              <i className="fas fa-sliders-h"></i> {t.portfolio_exif_exposure}
             </span>
             <span className="exif-value">
-              {photo.settings || (currentLang === 'ar' ? 'غير مضمّن في الملف' : 'Not embedded')}
+              {photo.settings || t.portfolio_exif_empty}
             </span>
           </div>
 
           <div className="exif-item">
             <span className="exif-label">
-              <i className="fas fa-map-marker-alt"></i>{' '}
-              {currentLang === 'ar' ? 'الموقع الجغرافي' : 'Location'}
+              <i className="fas fa-map-marker-alt"></i> {t.portfolio_exif_location}
             </span>
             <span className="exif-value">{photoLocation}</span>
           </div>
@@ -79,14 +75,10 @@ export const LightboxExifDrawer: React.FC<LightboxExifDrawerProps> = ({
           <div className="exif-item exif-item-fullwidth">
             <span className="exif-label">
               <i className="fas fa-feather-alt text-gold"></i>{' '}
-              {currentLang === 'ar'
-                ? 'السياق الميداني والنزاهة التوثيقية'
-                : 'Frontline Documentary Context'}
+              {t.portfolio_exif_context_label}
             </span>
             <span className="exif-value exif-context-note">
-              {currentLang === 'ar'
-                ? 'توثيق حي ميداني بضوء طبيعي مباشر دون تدخل أو محاكاة مصطنعة صوناً للكرامة الإنسانية.'
-                : 'Authentic frontline observation under ambient light with strict ethical non-intervention protocols.'}
+              {t.portfolio_exif_context_note}
             </span>
           </div>
         </div>

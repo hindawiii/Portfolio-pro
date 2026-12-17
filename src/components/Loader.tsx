@@ -44,10 +44,18 @@ const APERTURE_BLADES = [0, 45, 90, 135, 180, 225, 270, 315];
 
 export const Loader: React.FC<LoaderProps> = ({ currentLang }) => {
   const { layout, getTranslation } = useSiteCMS();
-  const [progress, setProgress] = useState(0);
+  const [fStop, setFStop] = useState<string>(() => resolveFStopLabel(0));
+  const [phase, setPhase] = useState<'stopping' | 'focus' | 'ready'>('stopping');
   const [locked, setLocked] = useState(false);
   const [parting, setParting] = useState(false);
   const [unmounted, setUnmounted] = useState(false);
+
+  const irisStageRef = useRef<HTMLDivElement>(null);
+  const bladeRefs = useRef<(SVGPathElement | null)[]>([]);
+  const brandTextRef = useRef<HTMLDivElement>(null);
+  const barInnerRef = useRef<HTMLDivElement>(null);
+  const pctTextRef = useRef<HTMLSpanElement>(null);
+
   const skippedRef = useRef(false);
   const exitTimerRef = useRef<number | null>(null);
   const failsafeTimerRef = useRef<number | null>(null);
@@ -90,11 +98,59 @@ export const Loader: React.FC<LoaderProps> = ({ currentLang }) => {
   const brandDisplay = activeLang === 'ar' ? safeBrandAr : safeBrandEn.toUpperCase();
   const subtitleDisplay = t.loader_subtitle;
 
+  const applyFrameVisuals = useCallback((pct: number, forceFinal = false) => {
+    const bladeSwingDeg = resolveIrisSwingDeg(pct);
+    const barrelRotationDeg = -14 + (pct / 100) * 14;
+
+    if (irisStageRef.current) {
+      irisStageRef.current.style.transform = `translate(-50%, -50%) rotate(${barrelRotationDeg.toFixed(1)}deg)`;
+    }
+
+    for (let i = 0; i < APERTURE_BLADES.length; i++) {
+      const bladeEl = bladeRefs.current[i];
+      if (bladeEl) {
+        bladeEl.setAttribute(
+          'transform',
+          `rotate(${APERTURE_BLADES[i]} 200 200) rotate(${bladeSwingDeg.toFixed(2)} 200 28)`
+        );
+      }
+    }
+
+    if (barInnerRef.current) {
+      barInnerRef.current.style.transform = `scaleX(${(pct / 100).toFixed(4)})`;
+    }
+
+    if (pctTextRef.current) {
+      pctTextRef.current.textContent = `${String(Math.round(pct)).padStart(3, '0')}%`;
+    }
+
+    if (brandTextRef.current) {
+      if (forceFinal || pct >= 86) {
+        if (brandTextRef.current.style.filter !== 'none') {
+          brandTextRef.current.style.filter = 'none';
+        }
+      } else {
+        const focusBlurPx =
+          pct < 38
+            ? 1.2 + (pct / 38) * 2.0
+            : Math.max(0, 3.2 * (1 - Math.min(1, (pct - 38) / 48)));
+        // Quantize blur to 0.4px steps to avoid GPU raster thrashing on mobile
+        const steppedBlur = Math.round(focusBlurPx * 2.5) / 2.5;
+        const nextFilter = steppedBlur >= 0.4 ? `blur(${steppedBlur.toFixed(1)}px)` : 'none';
+        if (brandTextRef.current.style.filter !== nextFilter) {
+          brandTextRef.current.style.filter = nextFilter;
+        }
+      }
+    }
+  }, []);
+
   const triggerExit = useCallback(() => {
     if (skippedRef.current) return;
     skippedRef.current = true;
     markIntroSeenInSession();
-    setProgress(100);
+    applyFrameVisuals(100, true);
+    setFStop('f/1.4');
+    setPhase('ready');
     setLocked(true);
     setParting(true);
     if (exitTimerRef.current !== null) {
@@ -103,15 +159,17 @@ export const Loader: React.FC<LoaderProps> = ({ currentLang }) => {
     exitTimerRef.current = window.setTimeout(() => {
       setUnmounted(true);
     }, 760);
-  }, []);
+  }, [applyFrameVisuals]);
 
   useEffect(() => {
     return () => {
       if (exitTimerRef.current !== null) {
         window.clearTimeout(exitTimerRef.current);
+        exitTimerRef.current = null;
       }
       if (failsafeTimerRef.current !== null) {
         window.clearTimeout(failsafeTimerRef.current);
+        failsafeTimerRef.current = null;
       }
     };
   }, []);
@@ -159,7 +217,9 @@ export const Loader: React.FC<LoaderProps> = ({ currentLang }) => {
 
     if (isDirectPinLink) {
       markIntroSeenInSession();
-      setProgress(100);
+      applyFrameVisuals(100, true);
+      setFStop('f/1.4');
+      setPhase('ready');
       setLocked(true);
       setParting(true);
       const pinTimer = window.setTimeout(() => setUnmounted(true), 120);
@@ -172,6 +232,8 @@ export const Loader: React.FC<LoaderProps> = ({ currentLang }) => {
     let fontStartTimer: number | undefined;
     let lockTimer: number | undefined;
     let unmountTimer: number | undefined;
+    let lastFStop = resolveFStopLabel(0);
+    let lastPhase: 'stopping' | 'focus' | 'ready' = 'stopping';
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
@@ -207,7 +269,22 @@ export const Loader: React.FC<LoaderProps> = ({ currentLang }) => {
         if (cancelled || skippedRef.current) return;
         const elapsed = now - start;
         const ratio = Math.min(1, elapsed / calibrationMs);
-        setProgress(Math.round(ratio * 100));
+        const pct = ratio * 100;
+
+        applyFrameVisuals(pct, ratio >= 1);
+
+        const nextFStop = resolveFStopLabel(pct);
+        if (nextFStop !== lastFStop) {
+          lastFStop = nextFStop;
+          setFStop(nextFStop);
+        }
+
+        const nextPhase: 'stopping' | 'focus' | 'ready' =
+          ratio >= 1 ? 'ready' : pct < 38 ? 'stopping' : 'focus';
+        if (nextPhase !== lastPhase) {
+          lastPhase = nextPhase;
+          setPhase(nextPhase);
+        }
 
         if (ratio < 1) {
           rafId = window.requestAnimationFrame(tick);
@@ -246,30 +323,25 @@ export const Loader: React.FC<LoaderProps> = ({ currentLang }) => {
 
     return () => {
       cancelled = true;
+      if (!skippedRef.current) {
+        activeRunStartedRef.current = false;
+      }
       window.cancelAnimationFrame(rafId);
       if (fontStartTimer) window.clearTimeout(fontStartTimer);
       if (lockTimer) window.clearTimeout(lockTimer);
       if (unmountTimer) window.clearTimeout(unmountTimer);
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [triggerExit, isLoaderEnabled, loaderFrequency, loaderSpeed, isHoldPreview]);
+  }, [triggerExit, applyFrameVisuals, isLoaderEnabled, loaderFrequency, loaderSpeed, isHoldPreview]);
 
   if (!isLoaderEnabled || unmounted) return null;
 
-  const pctStr = `${String(progress).padStart(3, '0')}%`;
-  const fStop = resolveFStopLabel(progress);
-  const bladeSwingDeg = resolveIrisSwingDeg(progress);
-  const barrelRotationDeg = -14 + (progress / 100) * 14;
-  const focusBlurPx =
-    progress < 38
-      ? 1.2 + (progress / 38) * 2.2
-      : Math.max(0, 3.4 * (1 - Math.min(1, (progress - 38) / 48)));
-
-  const statusText = locked
-    ? t.loader_status_ready
-    : progress < 38
-    ? t.loader_status_stopping
-    : t.loader_status_focus;
+  const statusText =
+    locked || phase === 'ready'
+      ? t.loader_status_ready
+      : phase === 'stopping'
+      ? t.loader_status_stopping
+      : t.loader_status_focus;
 
   return (
     <div
@@ -287,10 +359,11 @@ export const Loader: React.FC<LoaderProps> = ({ currentLang }) => {
 
       {/* Precision Mechanical Pivot-Pin Iris & Cardinal Crosshairs (Option A) */}
       <div
+        ref={irisStageRef}
         className="loader-iris-stage"
         aria-hidden="true"
         style={{
-          transform: `translate(-50%, -50%) rotate(${barrelRotationDeg.toFixed(1)}deg)`,
+          transform: 'translate(-50%, -50%) rotate(-14.0deg)',
         }}
       >
         <svg viewBox="0 0 400 400" className="loader-iris-svg">
@@ -322,12 +395,15 @@ export const Loader: React.FC<LoaderProps> = ({ currentLang }) => {
 
           {/* Clipped 8-Blade Overlapping Mechanical Diaphragm */}
           <g clipPath="url(#loaderIrisClip)">
-            {APERTURE_BLADES.map((angle) => (
+            {APERTURE_BLADES.map((angle, idx) => (
               <path
                 key={angle}
+                ref={(el) => {
+                  bladeRefs.current[idx] = el;
+                }}
                 d="M 200 28 C 295 -30, 395 -8, 425 98 Q 392 106, 358 112 Q 288 58, 200 28 Z"
                 className="loader-iris-blade"
-                transform={`rotate(${angle} 200 200) rotate(${bladeSwingDeg.toFixed(2)} 200 28)`}
+                transform={`rotate(${angle} 200 200) rotate(-8.00 200 28)`}
               />
             ))}
           </g>
@@ -355,10 +431,9 @@ export const Loader: React.FC<LoaderProps> = ({ currentLang }) => {
         )}
 
         <div
+          ref={brandTextRef}
           className="loader-text"
-          style={{
-            filter: focusBlurPx > 0.05 ? `blur(${focusBlurPx.toFixed(2)}px)` : 'none',
-          }}
+          style={{ filter: 'blur(1.2px)' }}
         >
           {brandDisplay}
         </div>
@@ -368,13 +443,16 @@ export const Loader: React.FC<LoaderProps> = ({ currentLang }) => {
         <div className="loader-telemetry">
           <div className="loader-bar">
             <div
+              ref={barInnerRef}
               className="loader-bar-inner"
-              style={{ transform: `scaleX(${progress / 100})` }}
+              style={{ transform: 'scaleX(0)' }}
             />
           </div>
-          <div className="loader-meter-row" dir="ltr">
+          <div className="loader-meter-row" dir={activeLang === 'ar' ? 'rtl' : 'ltr'}>
             <span className="loader-status-label">{statusText}</span>
-            <span className="loader-meter-pct">{pctStr}</span>
+            <span ref={pctTextRef} className="loader-meter-pct" dir="ltr">
+              000%
+            </span>
           </div>
         </div>
       </div>
